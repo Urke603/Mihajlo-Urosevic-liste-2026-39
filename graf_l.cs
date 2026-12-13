@@ -145,6 +145,60 @@ namespace liste_2026_39b
             // ispis rezultata
             return rez;
         }
+        public string Dajkstra(int poc)
+        {
+            string rez = "";
+            int[] T = new int[cvor.Length];
+            for (int i = 0; i < cvor.Length; i++)
+            {
+                T[i] = 99;
+            }
+            T[poc] = 0;
+            List<grana_t> grane_t = new List<grana_t>();
+            for (int i = 0; i < cvor.Length; i++)
+            {
+                foreach (grana g in lista[i])
+                {
+                    grana_t Nova = new grana_t();
+                    Nova.Od = i;
+                    Nova.Do = g.kraj;
+                    Nova.W = g.tezina;
+                    grane_t.Add(Nova);
+                }
+            }
+            int[] posetio = new int[cvor.Length];
+            for (int i = 0; i < cvor.Length; i++) posetio[i] = 0;
+            while (true)
+            {
+                int min_cena = 99;
+                int min_cvor = -1;
+                for (int i = 0; i < cvor.Length; i++)
+                {
+                    if (posetio[i] == 0 && T[i] < min_cena)
+                    {
+                        min_cena = T[i];
+                        min_cvor = i;
+                    }
+                }
+                if (min_cvor == -1) break;
+                posetio[min_cvor] = 1;
+                foreach (grana_t g in grane_t)
+                {
+                    if (g.Od == min_cvor)
+                    {
+                        if (T[g.Od] + g.W < T[g.Do])
+                        {
+                            T[g.Do] = T[g.Od] + g.W;
+                        }
+                    }
+                }
+            }
+            for (int i = 0; i < cvor.Length; i++)
+            {
+                rez += $"Cvor {i} {cvor[i]} Tezina {T[i]}\n";
+            }
+            return rez;
+        }
         public string Kruskal()
         {
             // dodatni niz koji ce da cuva kojoj oblasti pripada svaki cvor
@@ -211,6 +265,56 @@ namespace liste_2026_39b
                 }
                 // u svakom slucaju brisemo granu
                 svi.Remove(min);
+            }
+            for (int i = 0; i < resenje.Count; i++)
+            {
+                Console.WriteLine($"Grana {resenje[i].Od} - {resenje[i].Do} Tezina {resenje[i].W}");
+            }
+            return null;
+        }
+        public string Prim()
+        {
+            bool[] posecen = new bool[cvor.Length];
+            posecen[0] = true;
+              
+            List<grana_t> svi = new List<grana_t>();
+            for (int i = 0; i < cvor.Length; i++)
+            {
+                foreach (grana g in lista[i])
+                {
+                    grana_t Nova = new grana_t();
+                    Nova.Od = i;
+                    Nova.Do = g.kraj;
+                    Nova.W = g.tezina;
+                    svi.Add(Nova);
+                }
+            }
+            List<grana_t> resenje = new List<grana_t>();
+            
+            while (resenje.Count < cvor.Length - 1)
+            {
+                grana_t min = new grana_t();
+                min.W = int.MaxValue;
+                
+                for (int i = 0; i < cvor.Length; i++)
+                {
+                    if (!posecen[i]) continue;
+
+                    foreach (grana g in lista[i])
+                    {
+                        if (!posecen[g.kraj] && g.tezina < min.W)
+                        {
+                            min.Od = i;
+                            min.Do = g.kraj;
+                            min.W = g.tezina;
+                        }
+                    }
+                }
+
+                if (min.W == int.MaxValue) break;
+
+                posecen[min.Do] = true;
+                resenje.Add(min);
             }
             for (int i = 0; i < resenje.Count; i++)
             {
